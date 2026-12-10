@@ -7,6 +7,7 @@ import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 import tn.esprit.tpfoyer.service.IReservationService;
@@ -14,6 +15,7 @@ import tn.esprit.tpfoyer.web.dto.ReservationRequest;
 import tn.esprit.tpfoyer.web.dto.ReservationResponseDTO;
 import tn.esprit.tpfoyer.web.dto.ReservationWithContratRequestDTO;
 
+import java.time.LocalDate;
 import java.util.List;
 
 @RestController
@@ -87,5 +89,22 @@ public class ReservationController {
     public ReservationResponseDTO creerReservationEtContratAssocie(
             @Valid @RequestBody ReservationWithContratRequestDTO requestDTO) {
         return reservationService.creerReservationEtContratAssocie(requestDTO);
+    }
+
+    @GetMapping("/recherche")
+    @Operation(summary = "Rechercher les réservations d'un client pour un véhicule",
+            description = "Requête keyword : réservations d'un client (nom + prénom) et d'un véhicule (immatriculation) "
+                    + "dont la date de fin est comprise entre deux dates, triées par date de fin décroissante.")
+    @ApiResponse(responseCode = "200", description = "Réservations correspondantes")
+    public List<ReservationResponseDTO> rechercherReservations(
+            @Parameter(description = "Nom du client") @RequestParam String nom,
+            @Parameter(description = "Prénom du client") @RequestParam String prenom,
+            @Parameter(description = "Immatriculation du véhicule") @RequestParam String immatriculation,
+            @Parameter(description = "Date de fin minimale") @RequestParam
+            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dateDebut,
+            @Parameter(description = "Date de fin maximale") @RequestParam
+            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dateFin) {
+        return reservationService.findReservationsClientVehicule(
+                nom, prenom, immatriculation, dateDebut, dateFin);
     }
 }

@@ -13,6 +13,7 @@ import tn.esprit.tpfoyer.service.IAgenceService;
 import tn.esprit.tpfoyer.web.dto.AgenceRequest;
 import tn.esprit.tpfoyer.web.dto.AgenceResponse;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 @RestController
@@ -58,5 +59,15 @@ public class AgenceController {
     @ApiResponses({@ApiResponse(responseCode = "204", description = "Agence supprimée"), @ApiResponse(responseCode = "404", description = "Agence introuvable")})
     public void deleteById(@Parameter(description = "Identifiant de l'agence") @PathVariable Long id) {
         agenceService.deleteById(id);
+    }
+
+    @GetMapping("/avec-contrat-superieur")
+    @Operation(summary = "Agences avec un contrat dont le montant dépasse un seuil",
+            description = "Requête keyword : agences possédant au moins un contrat dont le montant total "
+                    + "est supérieur au montant fourni.")
+    @ApiResponse(responseCode = "200", description = "Agences correspondantes")
+    public List<AgenceResponse> findAgencesAvecContratSuperieurA(
+            @Parameter(description = "Montant minimum (exclusif)") @RequestParam BigDecimal montant) {
+        return agenceService.findAgencesAvecContratSuperieurA(montant);
     }
 }

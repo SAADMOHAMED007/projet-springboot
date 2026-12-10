@@ -3,17 +3,21 @@ package tn.esprit.tpfoyer.service.impl;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import tn.esprit.tpfoyer.domain.Contrat;
 import tn.esprit.tpfoyer.domain.Reservation;
 import tn.esprit.tpfoyer.exception.ResourceNotFoundException;
 import tn.esprit.tpfoyer.repository.IContratRepository;
 import tn.esprit.tpfoyer.repository.IReservationRepository;
 import tn.esprit.tpfoyer.service.IContratService;
+import tn.esprit.tpfoyer.web.dto.ChiffreAffairesAgenceResponse;
 import tn.esprit.tpfoyer.web.dto.ContratDTO;
 import tn.esprit.tpfoyer.web.dto.ContratRequest;
 import tn.esprit.tpfoyer.web.mapper.ContratMapper;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.util.List;
 
 @Service
 @RequiredArgsConstructor
@@ -76,5 +80,40 @@ public class ContratServiceImpl extends AbstractCrudService<Contrat, ContratRequ
         reservation.setContrat(contrat);
 
         return contratMapper.toResponse(contratRepository.save(contrat));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<ContratDTO> findContratsParClient(String nom, String prenom) {
+        return contratRepository
+                .findByReservation_Client_NomIgnoreCaseAndReservation_Client_PrenomIgnoreCaseOrderByDateSignatureDesc(nom, prenom)
+                .stream()
+                .map(contratMapper::toResponse)
+                .toList();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<ChiffreAffairesAgenceResponse> chiffreAffairesParAgence() {
+        return contratRepository.chiffreAffairesParAgence().stream()
+                .map(projection -> new ChiffreAffairesAgenceResponse(
+                        projection.getIdAgence(),
+                        projection.getNomAgence(),
+                        projection.getChiffreAffaires()))
+                .toList();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<ContratDTO> findContratsArrivantAEcheanceSous(int heures) {
+        if (heures <= 0) {
+            throw new IllegalArgumentException("Le nombre d'heures doit être strictement positif");
+        }
+        LocalDateTime maintenant = LocalDateTime.now();
+        LocalDate aujourdHui = maintenant.toLocalDate();
+        LocalDate dateLimite = maintenant.plusHours(heures).toLocalDate();
+        return contratRepository.findContratsArrivantAEcheance(aujourdHui, dateLimite).stream()
+                .map(contratMapper::toResponse)
+                .toList();
     }
 }

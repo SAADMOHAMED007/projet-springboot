@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.*;
 import tn.esprit.tpfoyer.service.IClientService;
 import tn.esprit.tpfoyer.web.dto.ClientRequest;
 import tn.esprit.tpfoyer.web.dto.ClientResponse;
+import tn.esprit.tpfoyer.web.dto.TopClientResponse;
 
 import java.util.List;
 
@@ -58,5 +59,12 @@ public class ClientController {
     @ApiResponses({@ApiResponse(responseCode = "204", description = "Client supprimé"), @ApiResponse(responseCode = "404", description = "Client introuvable")})
     public void deleteById(@Parameter(description = "Identifiant du client") @PathVariable Long id) {
         clientService.deleteById(id);
+    }
+
+    @GetMapping("/top5")
+    @Operation(summary = "Top 5 des clients par nombre de réservations")
+    @ApiResponse(responseCode = "200", description = "Classement des clients")
+    public List<TopClientResponse> findTop5ClientsParReservations() {
+        return clientService.findTop5ClientsParReservations();
     }
 }

@@ -7,12 +7,15 @@ import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
+import tn.esprit.tpfoyer.domain.CategorieVehicule;
 import tn.esprit.tpfoyer.service.IVehiculeService;
 import tn.esprit.tpfoyer.web.dto.VehiculeRequest;
 import tn.esprit.tpfoyer.web.dto.VehiculeDTO;
 
+import java.time.LocalDate;
 import java.util.List;
 
 @RestController
@@ -70,5 +73,20 @@ public class VehiculeController {
             @Parameter(description = "Identifiant du véhicule") @PathVariable Long idVehicule,
             @Parameter(description = "Identifiant de l'équipement") @PathVariable Long idEquipement) {
         return vehiculeService.affecterVehiculeAEquipement(idVehicule, idEquipement);
+    }
+
+    @GetMapping("/disponibles")
+    @Operation(summary = "Véhicules disponibles sur une période",
+            description = "Véhicules d'une ville et d'une catégorie donnés, en excluant ceux ayant "
+                    + "une réservation non annulée qui chevauche la période demandée.")
+    @ApiResponse(responseCode = "200", description = "Véhicules disponibles")
+    public List<VehiculeDTO> findVehiculesDisponibles(
+            @Parameter(description = "Ville de l'agence") @RequestParam String ville,
+            @Parameter(description = "Catégorie du véhicule") @RequestParam CategorieVehicule categorie,
+            @Parameter(description = "Date de début de la période") @RequestParam
+            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dateDebut,
+            @Parameter(description = "Date de fin de la période") @RequestParam
+            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dateFin) {
+        return vehiculeService.findVehiculesDisponibles(ville, categorie, dateDebut, dateFin);
     }
 }

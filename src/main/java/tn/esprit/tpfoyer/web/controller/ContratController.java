@@ -11,6 +11,7 @@ import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 import tn.esprit.tpfoyer.service.IContratService;
+import tn.esprit.tpfoyer.web.dto.ChiffreAffairesAgenceResponse;
 import tn.esprit.tpfoyer.web.dto.ContratDTO;
 import tn.esprit.tpfoyer.web.dto.ContratRequest;
 
@@ -92,5 +93,32 @@ public class ContratController {
             @Parameter(description = "Date de fin de la réservation") @RequestParam
             @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dateFin) {
         return contratService.affecterContratAReservation(dateSignature, dateDebut, dateFin);
+    }
+
+    @GetMapping("/par-client")
+    @Operation(summary = "Lister les contrats d'un client",
+            description = "Requête keyword : contrats d'un client identifié par son nom et son prénom.")
+    @ApiResponse(responseCode = "200", description = "Contrats du client")
+    public List<ContratDTO> findContratsParClient(
+            @Parameter(description = "Nom du client") @RequestParam String nom,
+            @Parameter(description = "Prénom du client") @RequestParam String prenom) {
+        return contratService.findContratsParClient(nom, prenom);
+    }
+
+    @GetMapping("/chiffre-affaires-par-agence")
+    @Operation(summary = "Chiffre d'affaires par agence",
+            description = "Somme des montants de contrats groupée par agence.")
+    @ApiResponse(responseCode = "200", description = "Chiffre d'affaires par agence")
+    public List<ChiffreAffairesAgenceResponse> chiffreAffairesParAgence() {
+        return contratService.chiffreAffairesParAgence();
+    }
+
+    @GetMapping("/echeance")
+    @Operation(summary = "Contrats arrivant à échéance",
+            description = "Contrats dont la réservation se termine dans les N heures à venir (48 h par défaut).")
+    @ApiResponse(responseCode = "200", description = "Contrats arrivant à échéance")
+    public List<ContratDTO> findContratsArrivantAEcheance(
+            @Parameter(description = "Nombre d'heures à venir") @RequestParam(defaultValue = "48") int heures) {
+        return contratService.findContratsArrivantAEcheanceSous(heures);
     }
 }

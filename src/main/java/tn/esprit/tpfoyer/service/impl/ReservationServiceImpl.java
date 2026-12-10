@@ -3,6 +3,7 @@ package tn.esprit.tpfoyer.service.impl;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import tn.esprit.tpfoyer.domain.Client;
 import tn.esprit.tpfoyer.domain.Contrat;
 import tn.esprit.tpfoyer.domain.Reservation;
@@ -19,6 +20,9 @@ import tn.esprit.tpfoyer.web.dto.ReservationResponseDTO;
 import tn.esprit.tpfoyer.web.dto.ReservationWithContratRequestDTO;
 import tn.esprit.tpfoyer.web.mapper.ContratMapper;
 import tn.esprit.tpfoyer.web.mapper.ReservationMapper;
+
+import java.time.LocalDate;
+import java.util.List;
 
 @Service
 @RequiredArgsConstructor
@@ -107,5 +111,21 @@ public class ReservationServiceImpl extends AbstractCrudService<Reservation, Res
         savedReservation.setContrat(savedContrat);
 
         return reservationMapper.toResponse(savedReservation);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<ReservationResponseDTO> findReservationsClientVehicule(
+            String nom,
+            String prenom,
+            String immatriculation,
+            LocalDate dateDebut,
+            LocalDate dateFin) {
+        return reservationRepository
+                .findByClient_NomIgnoreCaseAndClient_PrenomIgnoreCaseAndVehicule_ImmatriculationIgnoreCaseAndDateFinBetweenOrderByDateFinDesc(
+                        nom, prenom, immatriculation, dateDebut, dateFin)
+                .stream()
+                .map(reservationMapper::toResponse)
+                .toList();
     }
 }

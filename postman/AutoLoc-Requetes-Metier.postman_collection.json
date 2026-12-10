@@ -1,0 +1,135 @@
+{
+  "info": {
+    "name": "AutoLoc - Requêtes métier (keyword + JPQL)",
+    "_postman_id": "a1b2c3d4-0000-4000-8000-autolocrequetes",
+    "description": "Collection de test des requêtes keyword et JPQL de l'API AutoLoc. Lancer l'application avec le profil demo avant d'exécuter les requêtes.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8081/api"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Contrats d'un client (keyword)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/contrats/par-client?nom=Ben%20Ali&prenom=Ahmed",
+          "host": ["{{baseUrl}}"],
+          "path": ["contrats", "par-client"],
+          "query": [
+            { "key": "nom", "value": "Ben Ali" },
+            { "key": "prenom", "value": "Ahmed" }
+          ]
+        },
+        "description": "ContratRepository.findByReservation_Client_NomIgnoreCaseAndReservation_Client_PrenomIgnoreCaseOrderByDateSignatureDesc"
+      },
+      "response": []
+    },
+    {
+      "name": "2. Réservations client + véhicule entre deux dates (keyword)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/reservations/recherche?nom=Ben%20Ali&prenom=Ahmed&immatriculation=TU-456-CD&dateDebut=2026-12-01&dateFin=2026-12-31",
+          "host": ["{{baseUrl}}"],
+          "path": ["reservations", "recherche"],
+          "query": [
+            { "key": "nom", "value": "Ben Ali" },
+            { "key": "prenom", "value": "Ahmed" },
+            { "key": "immatriculation", "value": "TU-456-CD" },
+            { "key": "dateDebut", "value": "2026-12-01" },
+            { "key": "dateFin", "value": "2026-12-31" }
+          ]
+        },
+        "description": "Réservations triées par date de fin décroissante."
+      },
+      "response": []
+    },
+    {
+      "name": "3. Agences avec contrat > montant (keyword)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/agences/avec-contrat-superieur?montant=500",
+          "host": ["{{baseUrl}}"],
+          "path": ["agences", "avec-contrat-superieur"],
+          "query": [{ "key": "montant", "value": "500" }]
+        },
+        "description": "AgenceRepository.findDistinctByVehicules_Reservations_Contrat_MontantTotalGreaterThan"
+      },
+      "response": []
+    },
+    {
+      "name": "4. Véhicules disponibles (JPQL)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/vehicules/disponibles?ville=Tunis&categorie=SUV&dateDebut=2026-12-16&dateFin=2026-12-17",
+          "host": ["{{baseUrl}}"],
+          "path": ["vehicules", "disponibles"],
+          "query": [
+            { "key": "ville", "value": "Tunis" },
+            { "key": "categorie", "value": "SUV" },
+            { "key": "dateDebut", "value": "2026-12-16" },
+            { "key": "dateFin", "value": "2026-12-17" }
+          ]
+        },
+        "description": "VehiculeRepository.findVehiculesDisponibles (exclusion des chevauchements)."
+      },
+      "response": []
+    },
+    {
+      "name": "5. Chiffre d'affaires par agence (JPQL)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/contrats/chiffre-affaires-par-agence",
+          "host": ["{{baseUrl}}"],
+          "path": ["contrats", "chiffre-affaires-par-agence"],
+          "query": []
+        },
+        "description": "ContratRepository.chiffreAffairesParAgence"
+      },
+      "response": []
+    },
+    {
+      "name": "6. Contrats à échéance sous N heures (JPQL)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/contrats/echeance?heures=48",
+          "host": ["{{baseUrl}}"],
+          "path": ["contrats", "echeance"],
+          "query": [{ "key": "heures", "value": "48" }]
+        },
+        "description": "ContratRepository.findContratsArrivantAEcheance"
+      },
+      "response": []
+    },
+    {
+      "name": "7. Top 5 clients par réservations (JPQL)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/clients/top5",
+          "host": ["{{baseUrl}}"],
+          "path": ["clients", "top5"],
+          "query": []
+        },
+        "description": "ClientRepository.findClientsClassesParReservations avec PageRequest.of(0, 5)"
+      },
+      "response": []
+    }
+  ]
+}
